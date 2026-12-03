@@ -1,0 +1,68 @@
+import Foundation
+
+@main struct ScriptStoreChecks {
+    @MainActor static func main() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("TeleHeroChecks-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = ScriptStore(storageDirectory: directory)
+        assert(store.scripts.count == 1, "First launch should have a sample")
+        let text = "Hello, world.\n\nCafé 👋\n  A second thought.\n"
+        let script = Script(title: "Persistence check", text: text)
+        store.update(script)
+        assert(store.saveError == nil)
+        let reloaded = ScriptStore(storageDirectory: directory)
+        assert(reloaded.scripts.first(where: { $0.id == script.id })?.text == text, "Preserve Unicode and exact line breaks")
+        assert(script.lines.count == 3, "Blank lines should not create empty reading cues")
+        store.duplicate(script)
+        assert(Set(store.scripts.map(\.id)).count == 3, "Duplicate should have its own ID")
+        var edited = script; edited.text = "Changed\nNew line"
+        store.update(edited)
+        assert(store.scripts.count == 3, "Editing should not create another script")
+        assert(ScriptStore(storageDirectory: directory).scripts.first(where: { $0.id == script.id })?.text == edited.text)
+        store.delete(script)
+        assert(!ScriptStore(storageDirectory: directory).scripts.contains(where: { $0.id == script.id }))
+        store.toggleFavorite(edited)
+        assert(ScriptStore(storageDirectory: directory).scripts.first(where: { $0.id == edited.id })?.favorite == true)
+        var categorized = edited; categorized.category = "Work"; store.update(categorized)
+        assert(ScriptStore(storageDirectory: directory).scripts.first(where: { $0.id == edited.id })?.category == "Work")
+        let legacy = try JSONSerialization.jsonObject(with: JSONEncoder().encode(edited)) as! [String: Any]
+        var old = legacy; old.removeValue(forKey: "favorite"); old.removeValue(forKey: "category")
+        let migrated = try JSONDecoder().decode(Script.self, from: JSONSerialization.data(withJSONObject: old))
+        assert(migrated.text == edited.text, "Existing installations must retain their scripts")
+        assert(ScriptTools.sentenceLines("First sentence. Second thought!\n\nLast one?") == "First sentence.\nSecond thought!\n\nLast one?")
+        assert(ScriptTools.speed(words: 130, seconds: 60) == 130)
+        assert(ScriptTools.speed(words: 10000, seconds: 15) == 260)
+        assert(ScriptTools.speed(words: 1, seconds: 300) == 10)
+        let takesDirectory = directory.appendingPathComponent("Takes")
+        let takes = TakeStore(directory: takesDirectory)
+        let takeURL = takes.newURL()
+        try Data("fixture for file lifecycle checks".utf8).write(to: takeURL)
+        takes.finish(url: takeURL, title: "Test take")
+        assert(takes.takes.count == 1 && takes.error == nil)
+        takes.toggleFavorite(takes.takes[0])
+        let loadedTakes = TakeStore(directory: takesDirectory)
+        assert(loadedTakes.takes.count == 1 && loadedTakes.takes[0].favorite)
+        let orphan = takes.newURL()
+        try Data("interrupted manifest fixture".utf8).write(to: orphan)
+        let recovered = TakeStore(directory: takesDirectory)
+        assert(recovered.takes.count == 2, "Recover a recording absent from the manifest")
+        recovered.delete(recovered.takes.first(where: { $0.filename == orphan.lastPathComponent })!)
+        assert(!FileManager.default.fileExists(atPath: orphan.path))
+        assert(TakeStore(directory: takesDirectory).takes.count == 1)
+        let manifest = takesDirectory.appendingPathComponent("takes.json")
+        let validTake = loadedTakes.takes[0]
+        let escaped = VideoTake(filename: "../escape.mov", title: "Invalid", created: Date(), favorite: false)
+        try JSONEncoder().encode([validTake, validTake, escaped]).write(to: manifest)
+        assert(TakeStore(directory: takesDirectory).takes.count == 1, "Reject duplicate and invalid file references")
+        try Data("damaged index".utf8).write(to: manifest)
+        let restoredTakes = TakeStore(directory: takesDirectory)
+        assert(restoredTakes.takes.count == 1 && restoredTakes.error != nil, "A damaged index must not hide videos")
+        let backups = try FileManager.default.contentsOfDirectory(at: takesDirectory, includingPropertiesForKeys: nil).filter { $0.lastPathComponent.hasPrefix("takes-recovery-") }
+        assert(backups.count == 1)
+        let backupBytes = try Data(contentsOf: backups[0]); assert(backupBytes == Data("damaged index".utf8))
+        restoredTakes.toggleFavorite(restoredTakes.takes[0]); assert(restoredTakes.error == nil)
+        print("PASS: corrupt-index recovery, original-index backup, duplicate/path filtering, and successful-save error reset")
+        print("PASS: favorites, categories, legacy migration, sentence formatting, timing, take metadata persistence, keeper marking, recovery, and deletion")
+        print("PASS: first launch, exact Unicode and newline persistence, cue parsing, duplicate identity, edit, and deletion persistence")
+    }
+}

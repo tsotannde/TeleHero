@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "brand": {
+    "name": "Phone Village",
+    "url": "https://phonevillage.net",
+    "tagline": "Useful apps. Fair prices. No ads. Ever.",
+    "logoUrl": "https://phonevillage.net/assets/village-light.svg"
+  },
+  "apps": [
+    {
+      "id": "tally",
+      "name": "Tally",
+      "description": "Personal finance",
+      "website": "https://tally.phonevillage.net",
+      "platforms": {
+        "web": {
+          "status": "live",
+          "url": "https://tally.phonevillage.net"
+        },
+        "ios": {
+          "status": "live",
+          "url": null
+        }
+      },
+      "iconUrl": null,
+      "appStoreUrl": null,
+      "appStoreId": null
+    },
+    {
+      "id": "nexa",
+      "name": "Nexa",
+      "description": "Goals & tasks",
+      "website": "https://nexa.phonevillage.net",
+      "platforms": {
+        "web": {
+          "status": "live",
+          "url": "https://nexa.phonevillage.net"
+        },
+        "ios": {
+          "status": "live",
+          "url": null
+        }
+      },
+      "iconUrl": null,
+      "appStoreUrl": null,
+      "appStoreId": null
+    },
+    {
+      "id": "track-it",
+      "name": "Track It",
+      "description": "Package tracking",
+      "website": "https://trackit.phonevillage.net",
+      "platforms": {
+        "web": {
+          "status": "live",
+          "url": "https://trackit.phonevillage.net"
+        },
+        "ios": {
+          "status": "live",
+          "url": "https://apps.apple.com/us/app/track-it-package-tracker/id1640844380"
+        }
+      },
+      "iconUrl": "https://phonevillage.net/assets/track-it-icon.jpg",
+      "appStoreUrl": "https://apps.apple.com/us/app/track-it-package-tracker/id1640844380",
+      "appStoreId": "1640844380",
+      "iconSourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple122/v4/56/3b/32/563b32c7-41a5-addf-9dcf-933b1cf6a07f/AppIcon-0-1x_U007emarketing-0-10-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "id": "skylink-vpn",
+      "name": "SkyLink VPN",
+      "description": "VPN & connectivity",
+      "website": "https://skylinkvpn.phonevillage.net",
+      "platforms": {
+        "web": {
+          "status": "live",
+          "url": "https://skylinkvpn.phonevillage.net"
+        },
+        "ios": {
+          "status": "live",
+          "url": null
+        }
+      },
+      "iconUrl": null,
+      "appStoreUrl": null,
+      "appStoreId": null
+    },
+    {
+      "id": "telehero",
+      "name": "TeleHero",
+      "description": "Your words. Your moment. A teleprompter for iPhone and iPad.",
+      "website": "https://phonevillage.net/apps/?from=telehero",
+      "platforms": {
+        "ios": {
+          "status": "soon",
+          "url": null
+        }
+      },
+      "iconUrl": null,
+      "appStoreUrl": null,
+      "appStoreId": null
+    }
+  ]
+}
