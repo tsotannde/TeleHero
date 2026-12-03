@@ -1,198 +1,128 @@
+<p align="center">
+  <img src="TeleHero/Assets.xcassets/BrandMark.imageset/BrandMark.png" width="96" height="96" alt="TeleHero logo">
+</p>
+
 # TeleHero
 
-Native iPhone and iPad teleprompter, requiring iOS 17 or newer. Open `TeleHero.xcodeproj` in Xcode and run the TeleHero scheme.
+**Your words. Your moment.**
 
-## Included
+A native iPhone and iPad teleprompter for turning a script into a confident take. Write or import your words, rehearse at your own pace, record with your camera, and assemble the parts you want to keep—all with local media processing.
 
-- Script library with local atomic autosave, search, favorites, category filters, recent/alphabetical sorting, duplicate, sharing, and confirmed deletion.
-- Four starter templates: introduction, product story, teaching, and social hook.
-- Sentence-to-line formatting with undo and target-duration pace calculation.
-- UTF-8 plain-text import, up to 2 MB.
-- Script editor preserving line breaks and a numbered cue preview.
-- Rehearsal with continuous scrolling or timed line cues, manual previous/next navigation, countdown, pause, restart, looping, and optional manual-only line advancement.
-- Adjustable words per minute, font size, line spacing, mirroring, and camera overlay contrast. Reading preferences persist.
-- Text-only, camera overlay, and adaptive split layouts.
-- Separate front-camera recording studio with microphone audio, countdown, script scrolling, framing grid, and stop-and-save. Prompt text is not burned into the video. Rehearsal still never records.
-- On-device take library, video playback, keeper stars, native sharing, and explicit add-only Photos export.
-- Recovery of recorded .mov files missing from the take manifest after an interrupted metadata write.
-- App icon and privacy manifest. No analytics, accounts, or network dependencies.
+**[Explore the website & web demo](https://telehero.phonevillage.net/)** · **[Getting started](#run-it-locally)** · **[Engineering notes](docs/ENGINEERING_NOTES.md)** · **[Contributing](CONTRIBUTING.md)**
 
-Scripts live in the app's Application Support directory. Export text using the share button to keep a separate backup. Deleting the app removes its local script and take libraries. Export videos you want to keep using Share or Save to Photos.
+Powered by [Phone Village](https://phonevillage.net/).
 
-## Checks
+## Project status
 
-The model checks exercise first launch, Unicode and line-break persistence, cue parsing, unique duplicate IDs, editing, and deletion persistence. On macOS with Xcode installed:
+**Active development · iPhone & iPad · iOS/iPadOS 17+**
+
+This is the native application source. The published website includes a separate browser-based prompting demo; it does not establish that the mobile app is available on the App Store.
+
+- The scripting, prompting, recording, queue, and editing workflows are implemented in the source.
+- **Edit Studio is beta.** Camera and editing workflows still need broader physical-device acceptance testing.
+- Simultaneous front/back recording requires compatible hardware. Simulator checks do not validate live camera capture.
+- Creator features—captions, silence cleanup, and voice-guided scrolling—and in-app purchasing are **planned, not implemented**.
+- This repository does not claim a verified public App Store release. See the website for availability updates.
+
+## What you can build with it
+
+| Workflow | Included tools |
+| --- | --- |
+| **Prepare a script** | Write and paste text; import plain text, PDF, or RTF; preserve line breaks; use starter templates; organize with search, favorites, and categories. |
+| **Find your pace** | Continuous scrolling or line cues, 10–260 WPM, adjustable type and spacing, reading width, guide marker, mirroring, countdown, and looping. |
+| **Keep the flow** | Queue multiple scripts, reorder them, and move between scripts. Wider iPad windows offer a queue sidebar. |
+| **Rehearse or record** | Separate practice and recording modes, camera overlay/split layouts, single-camera zoom, framing guides, and microphone audio. Prompt text stays out of the saved movie. |
+| **Use both cameras** | Compatible-device front/back capture, picture-in-picture composition, and pre-recording view swapping in a local 720p movie. |
+| **Review and edit** | Local take library, keeper stars, trim/crop, photo/video sequences, selected source ranges, split/reorder, speed and volume, transitions, and a soundtrack. |
+| **Keep your work** | Saved editing drafts, session undo/redo, recovery snapshots, native sharing, and explicit Photos export. |
+
+Edit Studio uses one ordered primary photo/video storyline with linked audio. It is not a full multitrack editor or a claim of Final Cut Pro feature parity.
+
+## Run it locally
+
+### Requirements
+
+- A Mac with Xcode and an installed iOS SDK capable of building this project.
+- An iPhone/iPad simulator for scripting and layout exploration.
+- A compatible physical device for camera, microphone, dual-camera, and Photos-export testing.
+- Your own Apple development signing configuration when running on a physical device.
+
+### Open the app
 
 ```sh
-DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swiftc -parse-as-library TeleHero/ScriptStore.swift TeleHero/TakeStore.swift Checks/ScriptStoreChecks.swift -o /tmp/TeleHeroChecks
-/tmp/TeleHeroChecks
+git clone https://github.com/tsotannde/TeleHero.git
+cd TeleHero
+open TeleHero.xcodeproj
 ```
 
-## Release work remaining
+1. Select the **TeleHero** scheme and an iPhone or iPad destination.
+2. For a physical device, open **Signing & Capabilities**, select your development team, and use a bundle identifier your team can provision. The checked-in signing settings belong to the original development setup.
+3. Build and run. Grant camera and microphone access when trying recording; Photos access is requested when saving a take there.
 
-Recording and export are implemented. In-app purchases are not implemented. Before App Store submission, validate recording, microphone audio, interruptions, orientation, and Photos export on a physical iPhone/iPad, test accessibility and layouts across supported devices, prepare App Store metadata, screenshots, support, and privacy-policy URLs. TeleHero keeps existing tools free. Creator is a planned optional $19.99 USD one-time upgrade for new on-device captions, silence cleanup, and voice-guided scrolling. These tools and StoreKit purchasing are not implemented yet; the app pricing screen marks them as coming soon and does not offer a purchase. Previous free-forever/no-purchases messaging has been retired, with the change explained in the app and on the website.
+No backend service or API key is needed for the core creative workflows. The Simulator cannot provide live camera capture; use a physical device to test recording.
 
-The checks include legacy script migration, favorite/category persistence, sentence formatting, pace clamping, and take-file metadata/recovery/deletion. Take tests use file fixtures; they do not validate captured media. Recording requires a physical device for end-to-end camera testing.
+### Build without device signing
 
-## Adaptive workspace
+```sh
+xcodebuild -project TeleHero.xcodeproj \
+  -scheme TeleHero \
+  -configuration Release \
+  -destination 'generic/platform=iOS' \
+  CODE_SIGNING_ALLOWED=NO build
+```
 
-The library uses a persistent sidebar at window widths of 760 points and above and a four-tab navigation bar in compact windows. Script cards and templates use adaptive grids. The editor places reading setup beside the script at 900 points and above; smaller windows use a setup sheet and compact action bar. Recording and practice move controls beside the stage in short landscape windows. The original cream/orange logo is used throughout.
+This checks compilation. It does not produce an App Store upload or verify camera behavior.
 
-Recording is available on script cards and in the editor. Practice is explicitly labeled and includes a Record switch. Capture state, timer, and script playback begin only when AVFoundation reports recording started. The Simulator cannot supply a live device camera; it shows an explicit unavailable state. Actual camera/microphone capture and export still require physical-device verification.
+## How the project is organized
 
-## Camera startup and preview repair
+| Area | Main source files |
+| --- | --- |
+| App and adaptive workspace | `MyApp.swift`, `ContentView.swift`, `DesignSystem.swift` |
+| Scripts, import, and queues | `ScriptStore.swift`, `ScriptEditor.swift`, `ScriptImport.swift`, `ScriptQueue.swift` |
+| Prompting and rehearsal | `RehearsalView.swift`, `PromptScrollMotion.swift`, `PromptReadingTools.swift` |
+| Camera and recording | `RecordingStudio.swift`, `CameraPreview.swift`, `DualCamera.swift`, `DualCameraLayout.swift` |
+| Takes and simple editing | `TakeStore.swift`, `TakesView.swift`, `VideoEdit.swift` |
+| Sequence editing | `EditProject.swift`, `SequenceSession.swift`, `SequenceEngine.swift`, `SequenceEditor.swift`, `EditTimeline.swift`, `PhotoClipEngine.swift` |
+| Shared app directory | `PhoneVillageCatalog.swift`, `PhoneVillage.swift` |
+| Regression checks | [`Checks/`](Checks/) |
 
-Capture configuration, audio-input changes, recording commands, and session start/stop now run on one serial queue. Temporary scene inactivity (including permission prompts) does not stop capture; entering the background does. Runtime errors and capture interruptions are surfaced, with media-service reset recovery and supported iPad multitasking camera access.
+Application source is in [`TeleHero/`](TeleHero/). The UI uses SwiftUI with UIKit integration; capture, playback, composition, and export use Apple's native media frameworks.
 
-The preview has an explicit SwiftUI fitting size and attaches to the configured session after startup. It reconnects as the stage is recreated. A physical iPad Pro (12.9-inch, 6th generation) check confirmed an attached preview with nonzero bounds, an active connection, and `AVCaptureVideoPreviewLayer.isPreviewing == true`. No media was recorded during that diagnostic. Audio/video recording and Photos export still need end-to-end user verification.
+## Local storage and networking
 
-Preview and recording rotation now use AVCaptureDevice.RotationCoordinator rather than hardcoded interface-orientation angles or a global window lookup. Preview follows its layer-aware rotation value. Capture samples its device-aware rotation value after permissions are resolved, once for each take. A take retains that starting orientation; stop and start a new take to change its portrait/landscape format.
+Scripts, recorded takes, and editing projects are stored on the device. Core creative workflows do not upload them to Phone Village servers. Editing projects retain their own media copies so the source files can remain unchanged.
 
-## Camera zoom
+The optional **More from Phone Village** directory fetches a public catalog from `https://phonevillage.net/apps.json`, validates it, and falls back to cached or bundled data. It does not upload scripts or recordings. Sharing and Photos export happen when the user chooses them.
 
-Camera preview and recording studio include a zoom slider, +/- controls, supported quick presets, and pinch-to-zoom on the camera image. Zoom applies to the capture device, so it affects both preview and recorded video. Device changes run on the capture queue under a configuration lock, clamp to the active camera's available range, and ramp smoothly. Zoom-out returns to that camera's minimum field of view; it does not switch lenses. Text-only practice hides camera zoom controls. Hardware zoom testing requires an unlocked connected device.
+Deleting the app removes its local libraries. Export copies of anything you want to keep.
 
-## Phone Village app directory
+## Checks and verification
 
-About TeleHero → More from Phone Village loads the shared public catalog at
-`https://phonevillage.net/apps.json`. The Phone Village website uses this same
-catalog. Add an entry there and publish Phone Village to make it appear in all
-clients using this endpoint; no TeleHero release is needed for catalog changes.
-This URL is public metadata, never a place for tokens or private information.
+The repository includes executable Swift checks, including generated-media integration checks. Run these from the repository root on a Mac with full Xcode installed; the media check scripts target macOS 15 or newer.
 
-The version 1 schema has `brand.name` (`Phone Village`) and an `apps` array. Each
-entry has a stable `id`, `name`, `description`, HTTPS `website`, optional
-`appStoreUrl` on apps.apple.com, and a `platforms` dictionary such as
-`{"ios":{"status":"soon","url":null}}`. Preserve existing IDs and fields
-when adding apps. Mark unreleased apps `soon`; add store URLs only after launch.
+```sh
+# Local sequence composition, persistence, and export checks
+zsh Checks/run-sequence-checks.sh
 
-The directory refreshes on opening, returning to the app, or pull to refresh.
-It keeps the last valid catalog in the system caches directory, then uses
-`TeleHero/PhoneVillageApps.json` when no valid cache exists. Network or validation
-failures preserve the available list and show a retry message. Unsupported
-schema versions, duplicate IDs, unsafe links, and payloads over 1 MB are rejected.
-`Checks/PhoneVillageChecks.swift` exercises those validations.
+# Photo import, editing-session, and mixed-media export checks
+zsh Checks/run-editor-audit-checks.sh
 
-## Script queue and video editing
+# Dual-camera composition, mirroring, rotation, and encoded-frame checks
+bash Checks/run-dual-camera-checks.sh
+```
 
-In Practice or Recording Studio, tap the current script title / Queue. Add scripts
-from the local library, reorder them with the arrows, and use Previous/Next to
-switch. Wide iPad windows show a right sidebar; compact windows show a sheet.
-Switching resets and pauses the prompt. A recording keeps running across script
-changes; its title uses the script selected when recording began. The active
-script cannot be removed. Queues last for the session and carry from Practice
-into Recording Studio when using Record; the saved scripts are never merged.
+Additional checks cover script storage/import, queue behavior, the public app catalog, and slow scrolling. See [engineering notes](docs/ENGINEERING_NOTES.md) for more detail.
 
-My takes → select a video → Trim & crop lets you select start/end times and a
-centered Original/Square/9:16/16:9 crop. Preview selection uses the same crop
-composition as export. Save edited copy creates a new local video with audio;
-it preserves the source, handles orientation, and caps cropped output at 1920
-pixels on the longest edge. Keep TeleHero open during export.
+Automated media fixtures and simulator runs are useful regression evidence, but do not replace device tests for capture, audio sync, interruptions, sensor orientation, thermal load, or Photos export. Remaining checks are documented in [dual-camera QA](DUAL_CAMERA_QA.md) and the [editor audit](EDITOR_AUDIT.md).
 
-`Checks/QueueEditingChecks.swift` verifies queue bounds/reordering and creates a
-rotated video plus audio fixture, exports all four crop modes, and checks duration,
-audio tracks, display aspect, decodable frames, and original-file preservation.
-Physical-device camera-to-editor testing is still required before release.
+## Learn more or contribute
 
-## App Store comparison — October 15, 2026
+- [Product website and interactive demo](https://telehero.phonevillage.net/)
+- [Engineering notes](docs/ENGINEERING_NOTES.md)
+- [Editing research and scope](EDITING_RESEARCH.md)
+- [Editor audit](EDITOR_AUDIT.md)
+- [Dual-camera QA](DUAL_CAMERA_QA.md)
+- [Contribution guide](CONTRIBUTING.md)
+- [Report an issue](https://github.com/tsotannde/TeleHero/issues)
 
-Compared current App Store listings for Teleprompter (id941620509), Telepromptr
-(id572401027), Teleprompter for Video (id1139307843), PromptSmart Pro (id894811756),
-BIGVU (id1124958568), and Teleprompter: Captions & Video (id6463623914).
-Feature claims are from developer listings, not independent hands-on verification.
-
-TeleHero already has local script management, practice layouts, line cues,
-mirroring, recording, script queues, zoom, favorites, export, and trim/crop.
-This pass adds the following gaps without accounts or a server dependency:
-
-- PDF and RTF import alongside UTF-8/UTF-16 plain text. Imports extract plain text;
-  scanned PDFs need recognized text, locked PDFs need an unlocked copy. Input
-  limits: 15 MB, 500 PDF pages, 2 MB extracted text. Files remain on device.
-- Hardware-keyboard controls in rehearsal and recording: Space play/pause text,
-  R restart, arrows up/down adjust speed by 5 wpm, left/right select queued scripts.
-  These shortcuts never start or stop video. Compatible remotes must send those
-  keyboard keys; dedicated Bluetooth/Watch/browser remote protocols aren't added.
-- Adjustable reading width and an optional guide marker in continuous-scroll
-  mode, plus text size/spacing settings directly inside Recording Studio.
-
-Voice-following, automatic subtitles, external-display clean feeds, and custom
-remote protocols remain separate features needing dedicated implementation and
-validation. No AI, cloud processing, or voice-recognition claim is made.
-
-Sources:
-https://apps.apple.com/us/app/teleprompter/id941620509
-https://apps.apple.com/us/app/telepromptr/id572401027
-https://apps.apple.com/us/app/teleprompter-for-video/id1139307843
-https://apps.apple.com/us/app/promptsmart-pro-teleprompter/id894811756
-https://apps.apple.com/us/app/bigvu-teleprompter-captions-ai/id1124958568
-https://apps.apple.com/us/app/teleprompter-captions-video/id6463623914
-
-## Edit Studio: non-linear sequence projects
-
-Open **Edit studio** in the workspace, or choose **Edit sequence** from a take.
-A project contains its own local media copies and an editable clip list.
-
-- Import videos from My takes, and photos/videos from Files or the system Photos picker.
-- Photos are inserted as five-second clips; use Image duration or trim controls
-  to change their length (up to 30 seconds per source selection). ImageIO applies
-  image orientation. A local still-video copy supports the same framing, transitions,
-  splitting and export tools as video clips; no media is uploaded.
-- In the Source viewer, scrub or mark In/Out; drag the orange handles or use
-  frame nudges. Add the selection, choose another section of the same source,
-  and add it again. No intermediate video render is needed.
-- Select a timeline clip to jump to that part of the sequence. Split at the
-  playhead, duplicate/delete, hold and drag to reorder, or use Arrange arrows.
-- Apply a new trim to the selected clip, set speed/volume, fit/fill, zoom/pan,
-  and cut/dissolve transitions. The viewer supports scrubbing and reframing.
-- Add one music/voice-over file with source trim, timeline offset, gain and fades.
-- Project canvas, output resolution, and frame rate are editable. Preview and
-  export share the same AVFoundation video composition and audio mix. If the live
-  player fails, a local 720p preview render provides playback without changing the
-  output resolution or project.
-- Changes save atomically on commit; a previous valid JSON snapshot supports
-  recovery. Undo/redo covers the current editing session. Reopen drafts later
-  from Edit Studio. Existing source files are never modified.
-- Export renders a temporary project file, then registers a completed video in
-  My takes. Failed/cancelled renders are never added as finished takes. Keep the
-  app in the foreground; backgrounding cancels rendering and preserves the draft.
-
-Project media copies increase device storage use. Deleting a project removes
-its copies, while original takes and exported videos remain. The sequence editor
-supports one ordered primary photo/video storyline with its linked audio, not arbitrary
-multitrack composites or Final Cut Pro feature parity. See EDITING_RESEARCH.md
-for evidence, implemented scope, and remaining pro-editor features.
-
-`Checks/SequenceEditingChecks.swift` generates portrait+audio and silent landscape
-fixtures, checks edit/persistence/undo/recovery behavior, renders reordered ranges,
-and samples actual video pixels and audio energy to verify cuts, speed, mute,
-orientation, dissolves, soundtrack offsets/gain/fades, and cancellation. It also validates canvas, 4K render size, frame rates,
-cancellation, invalid edits, and missing-media failure handling.
-
-Run the sequence integration checks on a Mac with Xcode: `zsh Checks/run-sequence-checks.sh`.
-
-Editor audit checks: `zsh Checks/run-editor-audit-checks.sh` tests the actual session,
-photo conversion and mixed-media export, plus selection/trim/undo regressions.
-
-See EDITOR_AUDIT.md for concrete repairs, verification evidence and remaining device checks.
-
-For easier assembly, tap a media row to choose a range, or tap its **+** to add the
-whole source. **Arrange → Reorder all clips** opens a standard reorder list with
-accessible move actions. In Source mode, **Add range** is available on the timeline.
-
-## Front + back cameras
-
-Recording Studio → Single / Both now offers simultaneous front/back capture on
-compatible hardware. Rear fills the video and the mirrored selfie feed appears in
-a small inset. Swap views before recording to put the selfie feed in the main
-frame. Both feeds and microphone audio are saved as one local 720p movie in My
-takes. Unsupported devices retain single-camera recording. See
-[DUAL_CAMERA_QA.md](DUAL_CAMERA_QA.md) for checks and remaining device validation.
-
-## Slow reading pace
-
-Reading pace now supports 10–260 WPM across the script editor, rehearsal, and
-Recording Studio. Continuous scrolling uses display-frame timestamps and retains
-fractional offsets so slow movement is not lost to text-view rounding. Line cues
-and countdowns use elapsed clock time. Regression checks in
-`Checks/PromptScrollChecks.swift` cover slow movement at 30/60/120 Hz, pause/resume,
-speed changes, manual repositioning, completion, and restart.
+Found a problem? Include your device, OS version, steps to reproduce, and whether it happened during practice, recording, or editing. Use sample media rather than private recordings.
